@@ -1,7 +1,9 @@
 {
   "name": "knowdium",
+  "description": "A multilingual browser trivia game built with React and Vite.",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

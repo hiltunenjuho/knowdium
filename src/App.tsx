@@ -4,6 +4,7 @@ import { loadSurvivalQuestions, loadTriviaQuestions, NoQuestionsError, TriviaApi
 import { translateQuestion, type TranslatedQuestion, type TranslationLanguage } from './data/translateTrivia';
 import BrandHero from './BrandHero';
 import { messages, type Language, type MessageKey } from './messages';
+import { AppSwitcher } from './AppSwitcher';
 
 type Theme = 'light' | 'dark';
 type GameMode = 'classic' | 'blitz' | 'survival';
@@ -93,12 +94,10 @@ function App() {
   const [infoPage, setInfoPage] = useState<'about' | 'nerds'>('about');
   const infoDialogRef = useRef<HTMLElement>(null);
   const infoTitleRef = useRef<HTMLHeadingElement>(null);
-  const [appsOpen, setAppsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const loginRef = useRef<HTMLDivElement>(null);
   const loginButtonRef = useRef<HTMLButtonElement>(null);
-  const [appHintVisible, setAppHintVisible] = useState(false);
   const [gameHintVisible, setGameHintVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -215,25 +214,10 @@ function App() {
   }, [currentTranslation, gameQuestions, getBufferedTranslation, language, phase, questionIndex]);
 
   useEffect(() => {
-    const showHint = () => {
-      if (appsOpen) return;
-      setAppHintVisible(true);
-      window.setTimeout(() => setAppHintVisible(false), 3500);
-    };
-    const interval = window.setInterval(showHint, 12000);
-    const initialHint = window.setTimeout(showHint, 1800);
-    return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(initialHint);
-    };
-  }, [appsOpen]);
-
-  useEffect(() => {
     function closeOverlays(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         setSettingsOpen(false);
         setInfoOpen(false);
-        setAppsOpen(false);
         setMenuOpen(false);
       }
     }
@@ -292,7 +276,6 @@ function App() {
       setTimeLeft(timeLimit);
       setPhase('playing');
       setSettingsOpen(false);
-      setAppsOpen(false);
       setMenuOpen(false);
     } catch (reason) {
       if (reason instanceof Error) {
@@ -501,48 +484,37 @@ function App() {
 
   return (
     <div className="page-shell">
-      {appsOpen && <button className="app-backdrop" type="button" aria-label={t('closeApps')} onClick={() => setAppsOpen(false)} />}
       <div className="content-shell">
         <header className="topbar">
           <div className="brand-heading">
-            <button
-              className="app-switcher-toggle"
-              type="button"
-              aria-label={appsOpen ? t('closeApps') : t('openApps')}
-              aria-expanded={appsOpen}
-              aria-controls="app-switcher-menu"
-              onClick={() => {
-                setAppsOpen((open) => !open);
+            <AppSwitcher
+              currentApp="knowdium"
+              labels={{
+                open: t('openApps'),
+                close: t('closeApps'),
+                menu: t('apps'),
+                hint: t('tryApps'),
+                portfolio: t('portfolio'),
+                pharmacy: t('pharmacy'),
+                knowdium: 'knowdium!',
+                shifty: 'Shifty',
+              }}
+              assets={{
+                portfolio: `${import.meta.env.BASE_URL}portfolio-logo.svg`,
+                pharmacy: `${import.meta.env.BASE_URL}pharmacy-logo.svg`,
+                knowdium: `${import.meta.env.BASE_URL}knowdium-logo.svg`,
+                knowdiumWordmark: `${import.meta.env.BASE_URL}Honk-styled-text-transparent-1x-319x81px.png`,
+                shifty: `${import.meta.env.BASE_URL}shifty-logo.svg`,
+              }}
+              onOpen={() => {
                 setMenuOpen(false);
                 setLoginOpen(false);
-                setAppHintVisible(false);
               }}
-            >
-              <img className="brand-mark" src={`${import.meta.env.BASE_URL}knowdium-logo.svg`} alt="" />
-            </button>
-            {appHintVisible && !appsOpen && (
-              <span className="app-switcher-hint" aria-hidden="true">
-                <svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4" /></svg>
-                <span>{t('tryApps')}</span>
-              </span>
-            )}
+            />
             <div className="brand-copy">
               <a className="brand-name" href="#" onClick={(event) => { event.preventDefault(); returnHome(); }}>knowdium!</a>
               <StableHeroText language={language} text="tagline" className="brand-tagline" inline />
             </div>
-            {appsOpen && (
-              <nav className="app-switcher-menu" id="app-switcher-menu" aria-label={t('apps')}>
-                <a className="app-switcher-item" href="https://hiltunenjuho.github.io/">
-                  <img className="switcher-symbol" src={`${import.meta.env.BASE_URL}portfolio-logo.svg`} alt="" /><span className="switcher-name switcher-name-portfolio">{t('portfolio')}</span>
-                </a>
-                <a className="app-switcher-item" href="https://hiltunenjuho.github.io/nearest-pharmacy-web/">
-                  <img className="switcher-symbol" src={`${import.meta.env.BASE_URL}pharmacy-logo.svg`} alt="" /><span className="switcher-name">{t('pharmacy')}</span>
-                </a>
-                <a className="app-switcher-item is-current" href="https://hiltunenjuho.github.io/knowdium/" aria-current="page">
-                  <img className="switcher-symbol" src={`${import.meta.env.BASE_URL}knowdium-logo.svg`} alt="" /><img className="switcher-name switcher-wordmark" src={`${import.meta.env.BASE_URL}Honk-styled-text-transparent-1x-319x81px.png`} alt="knowdium!" />
-                </a>
-              </nav>
-            )}
           </div>
           <div className="topbar-tools">
             <button className="icon-button info-button" type="button" aria-label={t('openInfo')} onClick={openInfo}>
@@ -557,7 +529,6 @@ function App() {
                 aria-controls="login-panel"
                 onClick={() => {
                   setLoginOpen((open) => !open);
-                  setAppsOpen(false);
                   setMenuOpen(false);
                 }}
               >
@@ -607,7 +578,7 @@ function App() {
                 aria-label={menuOpen ? t('closeMenu') : t('menu')}
                 aria-expanded={menuOpen}
                 aria-controls="quick-menu"
-                onClick={() => { setMenuOpen((open) => !open); setAppsOpen(false); setLoginOpen(false); }}
+                onClick={() => { setMenuOpen((open) => !open); setLoginOpen(false); }}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={menuOpen ? 'm6 6 12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} /></svg>
               </button>
