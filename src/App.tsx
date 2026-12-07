@@ -494,10 +494,10 @@ function App() {
                 close: t('closeApps'),
                 menu: t('apps'),
                 hint: t('tryApps'),
-                portfolio: t('portfolio'),
+                portfolio: 'Portfolio Website',
                 pharmacy: t('pharmacy'),
                 knowdium: 'knowdium!',
-                shifty: 'Shifty',
+                shifty: 'shifty',
               }}
               assets={{
                 portfolio: `${import.meta.env.BASE_URL}portfolio-logo.svg`,

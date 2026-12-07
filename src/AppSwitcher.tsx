@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 export type AppSwitcherId = "portfolio" | "pharmacy" | "knowdium" | "shifty";
@@ -36,7 +36,44 @@ const destinations = [
 
 export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherProps) {
   const [open, setOpen] = useState(false);
+  const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setMenuPosition(null);
+      return;
+    }
+
+    function positionMenu() {
+      const trigger = triggerRef.current;
+      const menu = menuRef.current;
+      if (!trigger || !menu) return;
+
+      const margin = 16;
+      const gap = 12;
+      const triggerRect = trigger.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const maxLeft = Math.max(margin, window.innerWidth - menuRect.width - margin);
+      const left = Math.min(Math.max(triggerRect.left, margin), maxLeft);
+      const belowTop = triggerRect.bottom + gap;
+      const aboveTop = triggerRect.top - menuRect.height - gap;
+      const top = belowTop + menuRect.height <= window.innerHeight - margin || aboveTop < margin
+        ? Math.max(margin, belowTop)
+        : aboveTop;
+
+      setMenuPosition({ top, left });
+    }
+
+    positionMenu();
+    window.addEventListener("resize", positionMenu);
+    window.addEventListener("scroll", positionMenu, true);
+    return () => {
+      window.removeEventListener("resize", positionMenu);
+      window.removeEventListener("scroll", positionMenu, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -59,13 +96,48 @@ export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherP
   return (
     <>
       {open && createPortal(
-        <button
-          className="app-switcher-backdrop"
-          type="button"
-          aria-label={labels.close}
-          tabIndex={-1}
-          onClick={close}
-        />,
+        <>
+          <button
+            className="app-switcher-backdrop"
+            type="button"
+            aria-label={labels.close}
+            tabIndex={-1}
+            onClick={close}
+          />
+          <nav
+            ref={menuRef}
+            className="app-switcher-menu"
+            id="app-switcher-menu"
+            aria-label={labels.menu}
+            style={{
+              top: menuPosition?.top ?? 0,
+              left: menuPosition?.left ?? 0,
+              visibility: menuPosition ? "visible" : "hidden",
+            }}
+          >
+            {destinations.map(({ id, href }) => (
+              <a
+                className={`app-switcher-item${id === currentApp ? " is-current" : ""}`}
+                href={href}
+                aria-current={id === currentApp ? "page" : undefined}
+                key={id}
+              >
+                <img className="app-switcher-logo" src={assets[id]} alt="" />
+                {id === "knowdium" ? (
+                  <img
+                    className="app-switcher-name app-switcher-wordmark"
+                    src={assets.knowdiumWordmark}
+                    alt={labels.knowdium}
+                  />
+                ) : (
+                  <span className={`app-switcher-name app-switcher-name-${id}`}>
+                    {labels[id]}
+                  </span>
+                )}
+              </a>
+            ))}
+          </nav>
+        </>,
         document.body,
       )}
       <div className="app-switcher">
@@ -94,35 +166,6 @@ export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherP
             </svg>
             <span>{labels.hint}</span>
           </span>
-        )}
-        {open && (
-          <nav
-            className="app-switcher-menu"
-            id="app-switcher-menu"
-            aria-label={labels.menu}
-          >
-            {destinations.map(({ id, href }) => (
-              <a
-                className={`app-switcher-item${id === currentApp ? " is-current" : ""}`}
-                href={href}
-                aria-current={id === currentApp ? "page" : undefined}
-                key={id}
-              >
-                <img className="app-switcher-logo" src={assets[id]} alt="" />
-                {id === "knowdium" ? (
-                  <img
-                    className="app-switcher-name app-switcher-wordmark"
-                    src={assets.knowdiumWordmark}
-                    alt={labels.knowdium}
-                  />
-                ) : (
-                  <span className={`app-switcher-name app-switcher-name-${id}`}>
-                    {labels[id]}
-                  </span>
-                )}
-              </a>
-            ))}
-          </nav>
         )}
       </div>
     </>
