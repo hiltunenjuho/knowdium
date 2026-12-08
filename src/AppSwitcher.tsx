@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import "./AppSwitcher.css";
 
 export type AppSwitcherId = "portfolio" | "pharmacy" | "knowdium" | "shifty";
 
@@ -28,10 +29,10 @@ interface AppSwitcherProps {
 }
 
 const destinations = [
-  { id: "portfolio", href: "https://hiltunenjuho.github.io/" },
-  { id: "pharmacy", href: "https://hiltunenjuho.github.io/nearest-pharmacy-web/" },
-  { id: "knowdium", href: "https://hiltunenjuho.github.io/knowdium/" },
-  { id: "shifty", href: "https://shifty-demo.onrender.com/" },
+  { id: "portfolio", label: "Portfolio Website", href: "https://hiltunenjuho.github.io/" },
+  { id: "pharmacy", label: "Pharmacy Finder", href: "https://hiltunenjuho.github.io/nearest-pharmacy-web/" },
+  { id: "knowdium", label: "knowdium!", href: "https://hiltunenjuho.github.io/knowdium/" },
+  { id: "shifty", label: "shifty", href: "https://shifty-demo.onrender.com/" },
 ] as const;
 
 export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherProps) {
@@ -39,6 +40,7 @@ export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherP
   const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
+  const menuId = useId();
 
   useLayoutEffect(() => {
     if (!open) {
@@ -98,7 +100,7 @@ export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherP
       {open && createPortal(
         <>
           <button
-            className="app-switcher-backdrop"
+            className="juhoh-app-switcher-backdrop"
             type="button"
             aria-label={labels.close}
             tabIndex={-1}
@@ -106,8 +108,8 @@ export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherP
           />
           <nav
             ref={menuRef}
-            className="app-switcher-menu"
-            id="app-switcher-menu"
+            className="juhoh-app-switcher-menu"
+            id={menuId}
             aria-label={labels.menu}
             style={{
               top: menuPosition?.top ?? 0,
@@ -115,56 +117,66 @@ export function AppSwitcher({ currentApp, labels, assets, onOpen }: AppSwitcherP
               visibility: menuPosition ? "visible" : "hidden",
             }}
           >
-            {destinations.map(({ id, href }) => (
-              <a
-                className={`app-switcher-item${id === currentApp ? " is-current" : ""}`}
-                href={href}
-                aria-current={id === currentApp ? "page" : undefined}
-                key={id}
-              >
-                <img className="app-switcher-logo" src={assets[id]} alt="" />
-                {id === "knowdium" ? (
-                  <img
-                    className="app-switcher-name app-switcher-wordmark"
-                    src={assets.knowdiumWordmark}
-                    alt={labels.knowdium}
-                  />
-                ) : (
-                  <span className={`app-switcher-name app-switcher-name-${id}`}>
-                    {labels[id]}
+            {destinations.map(({ id, label, href }) => {
+              const isCurrent = id === currentApp;
+
+              return (
+                <a
+                  className={`juhoh-app-switcher-item${isCurrent ? " is-current" : ""}`}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-current={isCurrent ? "page" : undefined}
+                  key={id}
+                >
+                  <img className="juhoh-app-switcher-logo" src={assets[id]} alt="" />
+                  <span className={`juhoh-app-switcher-name juhoh-app-switcher-name-${id}`}>
+                    {label}
                   </span>
-                )}
-              </a>
-            ))}
+                  {isCurrent && (
+                    <span className="juhoh-app-switcher-active-mark" aria-hidden="true" />
+                  )}
+                  <svg
+                    className="juhoh-app-switcher-external-icon"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 3h7v7" />
+                    <path d="m13 3-7.5 7.5" />
+                    <path d="M11 9v4H3V5h4" />
+                  </svg>
+                </a>
+              );
+            })}
           </nav>
         </>,
         document.body,
       )}
-      <div className="app-switcher">
+      <div className="juhoh-app-switcher-root">
         <button
           ref={triggerRef}
-          className="app-switcher-toggle"
+          className="juhoh-app-switcher-toggle"
           type="button"
           aria-label={open ? labels.close : labels.open}
           aria-expanded={open}
-          aria-controls="app-switcher-menu"
+          aria-controls={menuId}
           onClick={() => {
             setOpen((value) => !value);
             if (!open) onOpen?.();
           }}
         >
           <img
-            className="app-switcher-toggle-image"
+            className="juhoh-app-switcher-toggle-image"
             src={assets[currentApp ?? "portfolio"]}
             alt=""
           />
         </button>
         {!open && (
-          <span className="app-switcher-hint" aria-hidden="true">
-            <svg viewBox="0 0 16 16">
+          <span className="juhoh-app-switcher-hint" aria-hidden="true">
+            <svg className="juhoh-app-switcher-hint-icon" viewBox="0 0 16 16">
               <path d="m4 10 4-4 4 4" />
             </svg>
-            <span>{labels.hint}</span>
+            <span>Try my other apps!</span>
           </span>
         )}
       </div>

@@ -1,0 +1,295 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@600;700&family=Honk:MORF,SHLN@0..45,0..100&family=Noto+Serif+Display:wght@600&family=Plus+Jakarta+Sans:wght@700;800&display=swap");
+
+.juhoh-app-switcher-root {
+  all: initial;
+  position: relative;
+  z-index: 21;
+  display: flex;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  font-family: "DM Sans", sans-serif;
+  line-height: 1;
+}
+
+.juhoh-app-switcher-toggle,
+.juhoh-app-switcher-backdrop {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.juhoh-app-switcher-toggle {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  color: #f7f8fa;
+  background: transparent;
+}
+
+.juhoh-app-switcher-toggle:hover {
+  filter: brightness(1.08);
+}
+
+.juhoh-app-switcher-toggle:focus-visible {
+  outline: 2px solid var(--juhoh-app-switcher-accent, #ffd700);
+  outline-offset: 3px;
+}
+
+.juhoh-app-switcher-toggle-image {
+  all: initial;
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.juhoh-app-switcher-hint {
+  all: initial;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 22;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--juhoh-app-switcher-accent, #ffd700) 38%, transparent);
+  border-radius: 999px;
+  color: #f7f8fa;
+  background: rgba(22, 25, 29, 0.98);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: juhoh-app-switcher-hint-in 220ms ease-out both;
+}
+
+.juhoh-app-switcher-hint-icon,
+.juhoh-app-switcher-external-icon {
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.juhoh-app-switcher-hint-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--juhoh-app-switcher-accent, #ffd700);
+}
+
+.juhoh-app-switcher-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  color: transparent;
+  background: rgba(7, 9, 12, 0.42);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  cursor: default;
+  animation: juhoh-app-switcher-backdrop-in 180ms ease-out both;
+}
+
+.juhoh-app-switcher-menu {
+  all: initial;
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(60vh, calc(100dvh - 32px));
+  gap: 4px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--juhoh-app-switcher-accent, #ffd700) 34%, #2d323a);
+  border-radius: 22px;
+  color: #f7f8fa;
+  background: rgba(20, 23, 28, 0.99);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.42);
+  font-family: "DM Sans", sans-serif;
+  transform-origin: top left;
+  animation: juhoh-app-switcher-menu-in 180ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.juhoh-app-switcher-item {
+  all: initial;
+  position: relative;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 13px;
+  box-sizing: border-box;
+  padding: 7px 10px 7px 7px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  color: #f7f8fa;
+  background: transparent;
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.juhoh-app-switcher-item.is-current {
+  border-color: color-mix(in srgb, var(--juhoh-app-switcher-accent, #ffd700) 42%, transparent);
+  background: var(--juhoh-app-switcher-active, rgba(255, 215, 0, 0.1));
+}
+
+.juhoh-app-switcher-item:hover,
+.juhoh-app-switcher-item:focus-visible {
+  border-color: color-mix(in srgb, var(--juhoh-app-switcher-accent, #ffd700) 48%, transparent);
+  outline: none;
+  color: #ffffff;
+  background: var(--juhoh-app-switcher-active, rgba(255, 215, 0, 0.1));
+  transform: translateX(2px);
+}
+
+.juhoh-app-switcher-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--juhoh-app-switcher-accent, #ffd700);
+}
+
+.juhoh-app-switcher-logo {
+  all: initial;
+  display: block;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 13px;
+  object-fit: cover;
+}
+
+.juhoh-app-switcher-name {
+  all: initial;
+  display: block;
+  min-width: 0;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  color: #f7f8fa;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.juhoh-app-switcher-name-portfolio {
+  font-family: "Noto Serif Display", Georgia, serif;
+}
+
+.juhoh-app-switcher-name-pharmacy {
+  font-family: "DM Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.juhoh-app-switcher-name-knowdium {
+  font-family: "Honk", fantasy;
+  font-size: 24px;
+  font-weight: 400;
+  font-variation-settings: "MORF" 15, "SHLN" 50;
+  letter-spacing: -0.025em;
+}
+
+.juhoh-app-switcher-name-shifty {
+  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.065em;
+}
+
+.juhoh-app-switcher-active-mark {
+  all: initial;
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, var(--juhoh-app-switcher-accent, #ffd700) 55%, #ffffff);
+  border-radius: 50%;
+  background: var(--juhoh-app-switcher-accent, #ffd700);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--juhoh-app-switcher-accent, #ffd700) 16%, transparent);
+}
+
+.juhoh-app-switcher-external-icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin-left: auto;
+  color: #b6bbc4;
+}
+
+.juhoh-app-switcher-item:hover .juhoh-app-switcher-external-icon,
+.juhoh-app-switcher-item:focus-visible .juhoh-app-switcher-external-icon {
+  color: #f7f8fa;
+}
+
+@keyframes juhoh-app-switcher-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes juhoh-app-switcher-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes juhoh-app-switcher-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juhoh-app-switcher-backdrop,
+  .juhoh-app-switcher-menu,
+  .juhoh-app-switcher-hint {
+    animation: none;
+  }
+
+  .juhoh-app-switcher-item {
+    transition: none;
+  }
+}
