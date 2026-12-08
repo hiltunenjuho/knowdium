@@ -50,6 +50,7 @@
   border: 0;
   border-radius: inherit;
   object-fit: cover;
+  cursor: pointer;
 }
 
 .juhoh-app-switcher-hint {
