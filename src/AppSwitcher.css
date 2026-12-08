@@ -77,7 +77,26 @@
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
-  animation: juhoh-app-switcher-hint-in 220ms ease-out both;
+  opacity: 0;
+  visibility: hidden;
+  animation: juhoh-app-switcher-hint-cycle 14s 2s infinite;
+}
+
+@keyframes juhoh-app-switcher-hint-cycle {
+
+  5%,
+  30% {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  35%,
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+  }
 }
 
 .juhoh-app-switcher-hint-icon,
